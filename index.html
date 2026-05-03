@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Para Bryanna 🌤️</title>
+<style>
+    :root { 
+        --primario: #6d28d9; 
+        --claro: #ddd6fe; 
+        --fondo: linear-gradient(135deg, #4c1d95, #7c3aed, #c4b5fd); 
+        --texto: #1e1b4b;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    
+    body { 
+        margin: 0; font-family: 'Segoe UI', sans-serif; 
+        background: var(--fondo); background-attachment: fixed;
+        color: white; display: flex; flex-direction: column; align-items: center; 
+        min-height: 100vh; padding: 20px; overflow-x: hidden;
+    }
+
+    /* RELOJ */
+    #countdown { 
+        background: rgba(255,255,255,0.15); backdrop-filter: blur(10px);
+        padding: 15px; border-radius: 20px; text-align: center; margin-bottom: 20px; 
+        width: 100%; max-width: 400px; border: 1px solid rgba(255,255,255,0.2); 
+    }
+    .timer-grid { display: flex; justify-content: center; gap: 12px; font-weight: bold; font-size: 1.3rem; }
+    .timer-label { font-size: 0.7rem; opacity: 0.8; text-transform: uppercase; }
+
+    /* CARTA */
+    #carta { 
+        width: 240px; height: 150px; background: white; border-radius: 12px; 
+        cursor: pointer; display: flex; align-items: center; justify-content: center; 
+        color: var(--primario); font-weight: bold; box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        transition: 0.3s; animation: flotar 3s infinite ease-in-out;
+    }
+    @keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+    #hoja { 
+        display: none; width: 100%; max-width: 550px; background: #fff; 
+        padding: 35px; border-radius: 15px; color: var(--texto); 
+        font-size: 17px; line-height: 1.7; box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        max-height: 70vh; overflow-y: auto; white-space: pre-wrap; text-align: left;
+    }
+
+    /* PROGRESO Y BOTONES */
+    #final { display: none; width: 100%; max-width: 480px; text-align: center; }
+    .progress-container { width: 100%; background: rgba(0,0,0,0.2); height: 14px; border-radius: 10px; margin: 20px 0; border: 1px solid rgba(255,255,255,0.3); }
+    #progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #c4b5fd, #fff); border-radius: 10px; transition: 0.8s; }
+
+    .item { 
+        background: rgba(255,255,255,0.1); margin: 10px 0; padding: 15px; 
+        border-radius: 12px; display: flex; align-items: center; border: 1px solid rgba(255,255,255,0.1);
+    }
+    input[type="checkbox"] { width: 22px; height: 22px; margin-right: 15px; accent-color: var(--primario); cursor: pointer; }
+
+    .btn { 
+        background: white; color: var(--primario); border: none; padding: 14px; 
+        border-radius: 12px; width: 100%; margin-top: 10px; font-weight: bold; 
+        cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .btn-chiste { background: #10b981; color: white; margin-top: 5px; }
+
+    .game-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 20px; }
+    .btn-game { padding: 10px 5px; font-size: 11px; background: var(--primario); border: 1px solid var(--claro); color: white; border-radius: 8px; cursor: pointer; }
+    #game-zone { width: 100%; height: 320px; background: rgba(255,255,255,0.1); border-radius: 15px; margin-top: 15px; position: relative; overflow: hidden; display: none; border: 2px dashed rgba(255,255,255,0.3); }
+
+    .card { height: 65px; background: var(--primario); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 28px; cursor: pointer; color: transparent; border: 1px solid var(--claro); }
+    .card.flipped { color: black; background: white; }
+    .bubble { position: absolute; background: rgba(255,255,255,0.3); border: 2px solid white; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    
+    .confeti { position: fixed; width: 10px; height: 10px; top: -10px; animation: caer 3s linear forwards; z-index: 999; }
+    @keyframes caer { to { transform: translateY(105vh) rotate(360deg); } }
+</style>
+</head>
+<body>
+
+    <div id="countdown">
+        <div id="timer-title" style="margin-bottom: 8px; font-size: 0.9rem;">Tiempo restante para tu meta 🎓</div>
+        <div class="timer-grid" id="timer-display">
+            <div><span id="days">0</span><div class="timer-label">Días</div></div>
+            <div><span id="hours">00</span><div class="timer-label">Hrs</div></div>
+            <div><span id="mins">00</span><div class="timer-label">Min</div></div>
+            <div><span id="secs">00</span><div class="timer-label">Seg</div></div>
+        </div>
+    </div>
+
+    <div id="carta" onclick="abrirCarta()">Para Bryanna ✉️</div>
+    <div id="hoja"></div>
+    <button id="btnSig" style="display:none; margin: 20px auto;" class="btn" onclick="mostrarFinal()">Ver mis metas ✨</button>
+
+    <div id="final">
+        <h2 style="margin-bottom: 5px;">Tu Progreso</h2>
+        <div class="progress-container"><div id="progress-bar"></div></div>
+        
+        <div id="checklist">
+            <div class="item"><input type="checkbox" class="step" id="c1" onchange="saveProgress()"> Juramento de la bandera</div>
+            <div class="item"><input type="checkbox" class="step" id="c2" onchange="saveProgress()"> Pasantías</div>
+            <div class="item"><input type="checkbox" class="step" id="c3" onchange="saveProgress()"> Proyecto de grado</div>
+            <div class="item"><input type="checkbox" class="step" id="c4" onchange="saveProgress()"> Graduación 🎓</div>
+        </div>
+
+        <button class="btn" onclick="nuevaMotivacion()">Frase del día 💡</button>
+        <button class="btn btn-chiste" onclick="nuevoChiste()">¿Un chiste? 😂</button>
+        
+        <div id="display-text" style="margin: 20px 0; min-height: 50px; color: #fff; font-style: italic; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px;">
+            Presiona un botón...
+        </div>
+
+        <div class="game-nav">
+            <button class="btn-game" onclick="initCatch()">Atrapar ✨</button>
+            <button class="btn-game" onclick="initMemory()">Memoria 🧠</button>
+            <button class="btn-game" onclick="initLluvia()">Relax 🌸</button>
+            <button class="btn-game" onclick="initBuscaCorazon()">Buscar ❤️</button>
+            <button class="btn-game" onclick="initPop()">Burbujas 🫧</button>
+        </div>
+        <div id="game-zone"></div>
+    </div>
+
+<script>
+    const frases = ["Confío en ti, sé que vas a sacar todo adelante a tu manera.", "Si un día se te hace pesado, acuérdate de todo lo que ya has logrado.", "No tienes que hacerlo perfecto, solo hacerlo con las ganas que siempre tienes.", "Vas paso a paso, pero vas firme, y eso vale muchísimo.", "Incluso en tus días difíciles, sigues siendo alguien admirable.", "Tienes una disciplina que te va a abrir muchas puertas, ya verás.", "A veces dudas, pero yo veo todo lo que eres capaz de hacer.", "Este año es exigente, pero tú estás a la altura sin problema.", "Todo el esfuerzo que estás poniendo va a tener su recompensa.", "Si te cansas, descansa, pero no te olvides de lo lejos que has llegado.", "Me gusta cómo te tomas en serio lo que quieres lograr.", "No pierdas tu esencia, eso es parte de lo que te hace destacar.", "Cada pequeño avance cuenta, aunque a veces no se note tanto.", "Lo estás haciendo mejor de lo que crees.", "Confía en tu proceso, que vas por buen camino.", "Cuando lleguen los nervios, recuerda que sabes más de lo que piensas.", "Todo esto que estás viviendo ahora va a ser parte de algo grande después.", "Me gusta verte enfocada en lo que quieres, se nota tu dedicación.", "No estás sola en esto, tienes gente que cree en ti.", "Sigue así, que vas construyendo algo muy bueno poco a poco."];
+    
+    const chistes = ["¿Cómo se dice 'fin' en japonés? Sakabó.", "¿Cómo se dice 'bicicleta' en japonés? Kasimoto.", "¿Cómo se dice 'muerto' en japonés? Ta tieso.", "¿Cómo se dice 'café amargo' en japonés? Takara lazukar.", "¿Cómo se dice 'dentista' en japonés? Tekurotocico.", "¿Cómo se dice 'pobre' en japonés? Nishin ni koto.", "¿Cómo se dice 'bombero' en japonés? Ataka la-yama.", "¿Cómo se dice 'espejo' en japonés? Aitoiyo.", "¿Cómo se dice 'suegra' en japonés? Tajuna-fiera.", "¿Cómo se dice 'nauseas' en japonés? Yanovoy.", "El país explosivo: ¿Sabes cuál es el país que ríe y luego explota? Ja-pón.", "El colmo: ¿Cuál es el colmo de un ladrón? Que su hijo sea policía.", "El esqueleto: ¿Por qué no puedes darle un consejo a un esqueleto? Porque le entra por un oído y le sale por el otro.", "El tren: ¿Sabes en qué se parece una niña y un tren? En que la niña dice 'da-da' y el tren 'va-va'."];
+
+    const textoCarta = `Hola, Bry.
+
+Quería dejarte esto justo ahora que empiezas tu último año en el colegio. Sé que se viene el "combo completo", exámenes, el juramento de la bandera, pasantías y el famoso proyecto de grado. Básicamente, un menú de KFC pero con puro estrés y sin papitas fritas.
+
+Pero si hay alguien que puede con todo eso, eres tú. Porque eres inteligente, aplicada y realmente comprometida con lo que haces, y eso se nota cada vez que hablas de tu vida en el colegio.
+
+De verdad admiro eso de ti.
+
+Sé que habrá días en los que vas a querer lanzar la mochila por la ventana. Cuando eso pase y sientas que el mundo se te cierra, quiero que entres aquí. Si yo no estoy en el momento para sacarte una sonrisa, espero que estos jueguitos o alguna frase lo hagan por mí.
+
+Especialmente si te toca ir a algún lugar donde el menú sea puro pescado o camarón, ahí sí vas a necesitar apoyo de emergencia. Pero todo sea por el titulo, ¿no? jaja
+
+Y ya que estamos aqui dejame decirte que mientras más te conozco, más me doy cuenta de lo increíble que eres.
+
+Disfruta este último año, incluso los momentos pesados, porque son los que vas a recordar después con una sonrisa. Dale con todo, que aquí tienes a un exalumno listo para pasarte los "hacks" de supervivencia o simplemente para escucharte cuando lo necesites.
+
+Animos Bryanna Muñoz.`;
+
+    // CONFIGURACIÓN RELOJ (317d, 18h, 38m)
+    let endTime = localStorage.getItem('bry_final_date');
+    if (!endTime) {
+        const targetDate = new Date();
+        targetDate.setDate(targetDate.getDate() + 317);
+        targetDate.setHours(targetDate.getHours() + 18);
+        targetDate.setMinutes(targetDate.getMinutes() + 38);
+        endTime = targetDate.getTime();
+        localStorage.setItem('bry_final_date', endTime);
+    }
+
+    function updateTimer() {
+        const now = new Date().getTime();
+        const diff = endTime - now;
+
+        if (diff <= 0) {
+            document.getElementById('timer-title').innerText = "🎉 MENSAJE ESPECIAL 🎉";
+            document.getElementById('timer-display').innerHTML = "<div style='font-size:1rem; padding:10px;'>¡Lo lograste, Bryanna! El contador llegó a cero y hoy el título es tuyo. Todo el esfuerzo valió la pena. ¡Felicidades, Graduada! Estoy orgulloso de ti, te quiero.</div>";
+            document.getElementById('countdown').style.background = "linear-gradient(90deg, #ffd700, #ff8c00)";
+            setInterval(lanzarConfeti, 300);
+            return;
+        }
+
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+        document.getElementById('days').innerText = d;
+        document.getElementById('hours').innerText = h.toString().padStart(2, '0');
+        document.getElementById('mins').innerText = m.toString().padStart(2, '0');
+        document.getElementById('secs').innerText = s.toString().padStart(2, '0');
+    }
+    setInterval(updateTimer, 1000);
+
+    function lanzarConfeti() {
+        const c = document.createElement('div');
+        c.className = 'confeti';
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3000);
+    }
+
+    function saveProgress() {
+        const steps = document.querySelectorAll('.step');
+        steps.forEach((s, i) => localStorage.setItem('bry_step_'+i, s.checked));
+        renderProgress();
+    }
+
+    function renderProgress() {
+        const steps = document.querySelectorAll('.step');
+        let check = 0;
+        steps.forEach((s, i) => {
+            if(localStorage.getItem('bry_step_'+i) === 'true') { s.checked = true; check++; }
+        });
+        document.getElementById('progress-bar').style.width = (check/steps.length)*100 + '%';
+    }
+
+    function abrirCarta() {
+        document.getElementById('carta').style.display = 'none';
+        const h = document.getElementById('hoja');
+        h.style.display = 'block';
+        let i = 0;
+        function t() {
+            if(i < textoCarta.length) {
+                h.innerHTML += textoCarta.charAt(i); i++; setTimeout(t, 20);
+                if(i%10===0) h.scrollTop = h.scrollHeight;
+            } else { document.getElementById('btnSig').style.display = 'block'; }
+        }
+        t();
+    }
+
+    function mostrarFinal() {
+        document.getElementById('hoja').style.display = 'none';
+        document.getElementById('btnSig').style.display = 'none';
+        document.getElementById('final').style.display = 'block';
+        renderProgress();
+    }
+
+    function nuevaMotivacion() { document.getElementById('display-text').innerText = frases[Math.floor(Math.random()*frases.length)]; }
+    function nuevoChiste() { document.getElementById('display-text').innerText = chistes[Math.floor(Math.random()*chistes.length)]; }
+
+    // JUEGOS
+    const z = document.getElementById('game-zone');
+    let gInt;
+    function rZ() { clearInterval(gInt); z.innerHTML = ''; z.style.display = 'block'; }
+
+    function initCatch() {
+        rZ();
+        gInt = setInterval(() => {
+            const s = document.createElement('div'); s.innerHTML = '✨'; s.style.position = 'absolute';
+            s.style.left = Math.random()*90+'%'; s.style.top = '-40px'; s.style.fontSize = '30px'; s.style.cursor = 'pointer';
+            z.appendChild(s);
+            let p = -40;
+            let f = setInterval(() => { p += 3; s.style.top = p+'px'; if(p>320){clearInterval(f); s.remove();} }, 20);
+            s.onclick = () => { s.innerHTML = '💖'; setTimeout(()=>s.remove(), 150); };
+        }, 800);
+    }
+
+    function initMemory() {
+        rZ();
+        const icons = ['📚','📚','🍦','🍦','✉️','✉️','❤️','❤️','🌸','🌸','🎓','🎓'].sort(()=>Math.random()-0.5);
+        z.innerHTML = '<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:15px;"></div>';
+        const grid = z.firstChild;
+        let sel = [];
+        icons.forEach(icon => {
+            const c = document.createElement('div'); c.className = 'card'; c.innerHTML = icon;
+            grid.appendChild(c);
+            c.onclick = () => {
+                if(sel.length < 2 && !c.classList.contains('flipped')) {
+                    c.classList.add('flipped'); sel.push(c);
+                    if(sel.length === 2) {
+                        if(sel[0].innerHTML === sel[1].innerHTML) { sel = []; }
+                        else { setTimeout(() => { sel.forEach(x=>x.classList.remove('flipped')); sel=[]; }, 500); }
+                    }
+                }
+            };
+        });
+    }
+
+    function initLluvia() {
+        rZ();
+        const items = ['✨','🌸','❤️','⭐'];
+        gInt = setInterval(() => {
+            const p = document.createElement('div'); p.innerHTML = items[Math.floor(Math.random()*items.length)];
+            p.style.position = 'absolute'; p.style.left = Math.random()*100+'%'; p.style.top = '-20px';
+            p.style.transition = '4s linear'; p.style.opacity = '0.7'; z.appendChild(p);
+            setTimeout(() => { p.style.top = '350px'; p.style.transform = `rotate(${Math.random()*360}deg)`; }, 50);
+            setTimeout(() => p.remove(), 4000);
+        }, 300);
+    }
+
+    function initBuscaCorazon() {
+        rZ();
+        const icons = ['📚','📖','📒','✏️','📝','📐'];
+        for(let i=0; i<40; i++){
+            const item = document.createElement('div');
+            item.innerHTML = icons[Math.floor(Math.random()*icons.length)];
+            item.style.position = 'absolute'; item.style.left = Math.random()*90+'%';
+            item.style.top = (10 + Math.random()*80)+'%'; item.style.fontSize = '20px'; z.appendChild(item);
+        }
+        const win = document.createElement('div');
+        win.innerHTML = '❤️'; win.style.position = 'absolute';
+        win.style.left = Math.random()*90+'%'; win.style.top = (10 + Math.random()*80)+'%';
+        win.style.fontSize = '25px'; win.style.cursor = 'pointer'; z.appendChild(win);
+        win.onclick = () => { alert("¡Lo encontraste! ❤️"); initBuscaCorazon(); };
+    }
+
+    function initPop() {
+        rZ();
+        const w = ["Estrés", "Dudas", "Miedo", "Cansancio", "Tareas"];
+        gInt = setInterval(() => {
+            const b = document.createElement('div'); b.className = 'bubble'; b.innerHTML = w[Math.floor(Math.random()*w.length)];
+            b.style.width = '70px'; b.style.height = '70px'; b.style.left = Math.random()*80+'%'; b.style.top = Math.random()*70+'%';
+            b.style.fontSize = '10px'; b.style.color = 'white'; z.appendChild(b);
+            b.onclick = () => { b.innerHTML = '🫧'; b.style.transform = 'scale(1.5)'; b.style.opacity = '0'; setTimeout(()=>b.remove(), 200); };
+            if(z.children.length > 12) z.removeChild(z.children[0]);
+        }, 1000);
+    }
+</script>
+</body>
+</html>
